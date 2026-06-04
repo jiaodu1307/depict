@@ -81,8 +81,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.function.Function;
 
 /**
@@ -92,9 +90,7 @@ import java.util.function.Function;
 @Controller
 public class DepictController {
 
-  private final Object lock = new Object();
-
-  private Color[] COLORS = new Color[]{
+  private static final Color[] COLORS = new Color[]{
           new Color(0xe6194b),
           new Color(0x3cb44b),
           new Color(0xffe119),
@@ -119,14 +115,13 @@ public class DepictController {
           new Color(0x000000)
   };
 
-  private final ExecutorService smartsExecutor = Executors.newFixedThreadPool(4);
-
   // chem object builder to create objects with
   private final IChemObjectBuilder builder = SilentChemObjectBuilder.getInstance();
 
   // we make are raster depictions slightly smalled by default (40px bond length)
   private final DepictionGenerator generator = new DepictionGenerator();
-  private SmilesParser smipar = new SmilesParser(builder);
+  private final ThreadLocal<SmilesParser> smipar =
+      ThreadLocal.withInitial(() -> new SmilesParser(builder));
 
   private final Abbreviations groupAbbr = new Abbreviations();
   private final Abbreviations agentAbbr = new Abbreviations();
@@ -323,7 +318,7 @@ public class DepictController {
 
     if (isRxn) {
       try {
-        rxns = smipar.parseReactionSetSmiles(smi);
+        rxns = smipar.get().parseReactionSetSmiles(smi);
       } catch (CDKException ex) {
         SmilesParser smipar2 = new SmilesParser(builder);
         smipar2.kekulise(false);
@@ -887,7 +882,7 @@ public class DepictController {
       }
     } else {
       try {
-        return smipar.parseSmiles(str);
+        return smipar.get().parseSmiles(str);
       } catch (CDKException ex) {
         SmilesParser smipar2 = new SmilesParser(builder);
         smipar2.kekulise(false);
