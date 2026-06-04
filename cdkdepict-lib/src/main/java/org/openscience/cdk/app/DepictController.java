@@ -63,6 +63,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.util.HtmlUtils;
 
 import javax.imageio.ImageIO;
 import javax.vecmath.Point2d;
@@ -1069,8 +1070,8 @@ public class DepictController {
                                           "<title>400 - Invalid SMILES</title>" +
                                           "<body><div>" +
                                           "<h1>Invalid SMILES</h1>" +
-                                          mesg +
-                                          "<pre>" + disp + "</pre>" +
+                                          HtmlUtils.htmlEscape(mesg) +
+                                          "<pre>" + HtmlUtils.htmlEscape(disp) + "</pre>" +
                                           "</div></body>" +
                                           "</html>",
                                   new HttpHeaders(),
@@ -1078,8 +1079,8 @@ public class DepictController {
     } else {
       LoggerFactory.getLogger(DepictController.class).error("Unexpected Error: ", ex);
       return new ResponseEntity<>("<!DOCTYPE html><html><title>500 - Internal Server Error</title><body><div>" +
-                                          "<h1>" + ex.getClass().getSimpleName() + "</h1>" +
-                                          ex.getMessage() +
+                                          "<h1>Internal Server Error</h1>" +
+                                          "<p>An unexpected error occurred. Please try again later.</p>" +
                                           "</div></body></html>",
                                   new HttpHeaders(),
                                   HttpStatus.INTERNAL_SERVER_ERROR);
