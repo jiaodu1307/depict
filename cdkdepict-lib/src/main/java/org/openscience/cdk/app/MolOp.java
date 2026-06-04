@@ -22,7 +22,8 @@ import java.util.Set;
 public class MolOp {
 
     private static int calcValence(IAtom atom) {
-        int v = atom.getImplicitHydrogenCount();
+        Integer hCount = atom.getImplicitHydrogenCount();
+        int v = hCount != null ? hCount : 0;
         for (IBond bond : atom.bonds()) {
             IBond.Order order = bond.getOrder();
             if (order != null && order != IBond.Order.UNSET)
